@@ -89,6 +89,15 @@ funcionalidade foi perdida no porte; a única diferença é onde o motor roda:
 antes na API local (127.0.0.1), agora na aba do navegador — a senha continua
 sem sair da máquina.
 
+## Decisão de persistência: nada, em lugar nenhum
+
+Uso público, sem conta, uma análise por vez. **Não há `localStorage`,
+cookie nem banco** (tem teste garantindo isso): a senha analisada nunca
+é guardada, e o histórico é só metadado mascarado na memória da aba.
+Persistir qualquer coisa aqui — no navegador ou num Blob/banco —
+quebraria a promessa central da ferramenta ("a senha não sai da
+máquina e não fica guardada"). Fica assim de propósito.
+
 ## Como testar
 
 ```bash
