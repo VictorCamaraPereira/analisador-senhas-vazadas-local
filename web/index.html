@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Chaveiro Digital — Analisador de Senhas Vazadas Local</title>
+<meta name="description" content="Analisador de senhas vazadas 100% no navegador: a senha não sai da sua máquina, não é enviada nem guardada.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="placa">
+  <div class="placa-inner">
+    <div class="chave-logo" aria-hidden="true">
+      <svg viewBox="0 0 64 64" width="54" height="54">
+        <circle cx="20" cy="20" r="12" fill="none" stroke="currentColor" stroke-width="5"/>
+        <line x1="29" y1="29" x2="54" y2="54" stroke="currentColor" stroke-width="6" stroke-linecap="round"/>
+        <line x1="44" y1="44" x2="54" y2="38" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+        <line x1="51" y1="51" x2="60" y2="45" stroke="currentColor" stroke-width="5" stroke-linecap="round"/>
+      </svg>
+    </div>
+    <div>
+      <p class="placa-selo">desde sempre na esquina · cópias na hora</p>
+      <h1>Chaveiro Digital</h1>
+      <p class="placa-sub">Analisador de senhas vazadas <strong>local</strong> — a senha não sai desta máquina, não é registrada e não fica guardada.</p>
+    </div>
+    <div class="etiqueta-pendurada" aria-hidden="true">
+      <span class="furo"></span>
+      <span class="etiqueta-texto">não sai<br>daqui</span>
+    </div>
+  </div>
+  <div class="serrilha" aria-hidden="true"></div>
+</header>
+
+<main class="balcao">
+  <section class="ficha ficha-analise" aria-labelledby="titulo-analise">
+    <h2 id="titulo-analise"><span class="numero-ficha">Ficha nº 1</span> Testar uma senha</h2>
+    <p class="ajuda">Digite uma senha para avaliar força e risco. Prefere não digitar a sua de verdade?
+      Use um exemplo fictício — é para isso que ele existe.</p>
+
+    <label class="rotulo" for="senha">Senha para analisar</label>
+    <div class="campo-senha">
+      <input id="senha" type="password" autocomplete="off" autocapitalize="off"
+             spellcheck="false" maxlength="256" placeholder="digite aqui">
+      <button type="button" id="mostrar" class="btn btn-miudo" aria-pressed="false">mostrar</button>
+    </div>
+    <p class="medidor-linha"><span id="contador">0 caracteres</span>
+      <span class="medidor" aria-hidden="true"><span id="medidor-barra"></span></span></p>
+
+    <div class="acoes">
+      <button type="button" id="analisar" class="btn btn-principal">Analisar no balcão</button>
+      <button type="button" id="limpar" class="btn btn-limpar">Limpar tudo agora</button>
+    </div>
+    <label class="check">
+      <input type="checkbox" id="apagar-apos" checked>
+      Apagar o campo logo depois de analisar
+    </label>
+
+    <div class="exemplos">
+      <span>Exemplos fictícios (não use de verdade):</span>
+      <button type="button" class="btn btn-miudo" id="exemplo-fraco">exemplo fraco</button>
+      <button type="button" class="btn btn-miudo" id="exemplo-forte">exemplo forte</button>
+    </div>
+
+    <h3>Regras do balcão</h3>
+    <ul class="sugestoes">
+      <li>Confere se a senha está na lista local de senhas comuns (só pelo hash).</li>
+      <li>Caça sequência, passeio pelo teclado, repetição, data e palavra conhecida.</li>
+      <li>Desfaz substituição previsível: <code>@</code> por <code>a</code>, <code>0</code> por <code>o</code> não engana ninguém.</li>
+      <li>Frase-senha vale pelo número de palavras sorteadas — 5 ou mais é o ideal.</li>
+    </ul>
+    <div class="aviso-privacidade">
+      <strong>Como funciona:</strong> a análise roda aqui mesmo, no seu
+      navegador (JavaScript), compara só o <em>hash</em> com uma lista
+      demonstrativa de senhas comuns e mostra o laudo sem guardar a senha.
+      Nada é enviado para servidor nenhum — a página é proibida de fazer
+      chamadas de rede (CSP <code>connect-src 'none'</code>) — e o histórico
+      guarda apenas metadados mascarados, na memória da aba.
+    </div>
+  </section>
+
+  <section class="ficha ficha-laudo" aria-labelledby="titulo-laudo">
+    <h2 id="titulo-laudo"><span class="numero-ficha">Ficha nº 2</span> Laudo da chave</h2>
+    <div id="laudo-vazio" class="laudo-vazio">
+      <p>O laudo aparece aqui: nota, carimbo, entropia, tempo estimado de
+      quebra em quatro cenários e o que enfraquece a senha.</p>
+      <p class="ajuda">Nenhuma senha foi analisada ainda nesta visita.</p>
+    </div>
+    <div id="laudo" hidden>
+      <div class="laudo-topo">
+        <div class="nota">
+          <span id="nota-numero">–</span><span class="nota-de">/100</span>
+          <span id="nota-classe" class="nota-classe"></span>
+        </div>
+        <div id="carimbo" class="carimbo"></div>
+      </div>
+      <dl class="medidas">
+        <div><dt>Comprimento</dt><dd id="m-comprimento">–</dd></div>
+        <div><dt>Entropia efetiva</dt><dd id="m-entropia">–</dd></div>
+        <div><dt>Entropia bruta</dt><dd id="m-bruta">–</dd></div>
+        <div><dt>Base local</dt><dd id="m-base">–</dd></div>
+      </dl>
+      <p id="aviso-base" class="aviso-base"></p>
+
+      <h3>O que enfraquece (ou fortalece)</h3>
+      <ul id="achados" class="achados"></ul>
+
+      <h3>Tempo aproximado de quebra</h3>
+      <table class="cenarios">
+        <thead><tr><th>Cenário</th><th>Estimativa</th></tr></thead>
+        <tbody id="cenarios"></tbody>
+      </table>
+      <p class="ajuda">Estimativa educacional pela entropia efetiva — atacante
+        que já conhece seus dados pessoais pode ser bem mais rápido.</p>
+
+      <h3>Como melhorar</h3>
+      <ul id="sugestoes" class="sugestoes"></ul>
+    </div>
+  </section>
+
+  <section class="ficha ficha-gerador" aria-labelledby="titulo-gerador">
+    <h2 id="titulo-gerador"><span class="numero-ficha">Ficha nº 3</span> Cortar uma chave nova</h2>
+    <p class="ajuda">Gerador local com fonte criptográfica do navegador
+      (<code>crypto.getRandomValues</code>). A senha gerada aparece uma vez e não fica guardada aqui.</p>
+    <div class="gerador-controles">
+      <label>Tipo
+        <select id="ger-tipo">
+          <option value="frase" selected>Frase-senha (palavras)</option>
+          <option value="senha">Senha aleatória</option>
+        </select>
+      </label>
+      <label id="ger-palavras-rotulo">Palavras
+        <input type="number" id="ger-palavras" min="3" max="10" value="5">
+      </label>
+      <label id="ger-comprimento-rotulo" hidden>Caracteres
+        <input type="number" id="ger-comprimento" min="8" max="64" value="20">
+      </label>
+      <label class="check"><input type="checkbox" id="ger-simbolos" checked> símbolos</label>
+      <label class="check"><input type="checkbox" id="ger-digitos" checked> números</label>
+      <button type="button" id="gerar" class="btn btn-principal">Gerar</button>
+    </div>
+    <div id="gerada-caixa" class="gerada-caixa" hidden>
+      <code id="gerada"></code>
+      <p id="gerada-detalhe" class="ajuda"></p>
+      <div class="acoes">
+        <button type="button" id="copiar" class="btn btn-miudo">copiar</button>
+        <button type="button" id="usar-analisar" class="btn btn-miudo">analisar esta</button>
+        <button type="button" id="apagar-gerada" class="btn btn-miudo">apagar da tela</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="ficha ficha-historico" aria-labelledby="titulo-historico">
+    <h2 id="titulo-historico"><span class="numero-ficha">Ficha nº 4</span> Caderno de balcão</h2>
+    <p class="ajuda">Só metadados mascarados das análises desta sessão — nunca a
+      senha, nunca o hash dela. Some ao fechar ou recarregar a página.</p>
+    <table class="historico">
+      <thead><tr><th>Senha</th><th>Nota</th><th>Classe</th><th>Entropia</th><th>Base local</th><th>Quando</th></tr></thead>
+      <tbody id="historico-corpo">
+        <tr><td colspan="6" class="ajuda">Nada por aqui ainda.</td></tr>
+      </tbody>
+    </table>
+    <button type="button" id="limpar-historico" class="btn btn-miudo">rasgar esta página do caderno</button>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="serrilha serrilha-rodape" aria-hidden="true"></div>
+  <p>Chaveiro Digital · projeto de portfólio — motor original em Python + FastAPI,
+     versão web com a análise 100% no navegador · base local
+     demonstrativa: não estar nela <strong>não</strong> prova que a senha nunca vazou.</p>
+</footer>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
